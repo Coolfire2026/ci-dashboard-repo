@@ -6,13 +6,13 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   const [isOnline, setIsOnline] = useState(true)
 
   useEffect(() => {
-    // Register service worker
+    // Unregister all service workers to clear cache and force fresh content
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker
-        .register('/sw.js')
-        .catch(() => {
-          // Service Worker registration failed
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        registrations.forEach((registration) => {
+          registration.unregister()
         })
+      })
     }
 
     // Handle online/offline events
