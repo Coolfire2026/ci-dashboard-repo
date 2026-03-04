@@ -3,7 +3,6 @@
 import { useState, useMemo } from 'react'
 import { BarChart3, Target, Zap, Layers } from 'lucide-react'
 import { TimelineView } from './TimelineView'
-import { InsuranceProfileModal } from './InsuranceProfileModal'
 import { FilterPanel } from './FilterPanel'
 import { SearchBar } from './SearchBar'
 import { mockIntelligenceData } from '@/data/mockData'
@@ -14,7 +13,7 @@ export function Dashboard() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
   const [selectedImportance, setSelectedImportance] = useState<string[]>(['high', 'medium']) // Default: Show High & Medium priority
   const [sortBy, setSortBy] = useState<'date' | 'importance'>('importance') // Default: Sort by Importance
-  const [selectedInsuranceProfile, setSelectedInsuranceProfile] = useState<string | null>(null)
+
 
   const filteredData = useMemo(() => {
     let filtered = mockIntelligenceData
@@ -148,14 +147,10 @@ export function Dashboard() {
       {/* Timeline View */}
       <TimelineView 
         items={filteredData}
-        onSelectKrankenkasse={setSelectedInsuranceProfile}
+        onSelectKrankenkasse={() => {}}
       />
 
-      {/* Insurance Profile Modal */}
-      <InsuranceProfileModal
-        krankenkasse={selectedInsuranceProfile}
-        onClose={() => setSelectedInsuranceProfile(null)}
-      />
+
 
       {/* Empty State */}
       {filteredData.length === 0 && (
