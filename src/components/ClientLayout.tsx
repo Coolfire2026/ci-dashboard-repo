@@ -4,15 +4,15 @@ import { useEffect, useState } from 'react'
 
 export function ClientLayout({ children }: { children: React.ReactNode }) {
   const [isOnline, setIsOnline] = useState(true)
-  const [showInstallPrompt, setShowInstallPrompt] = useState(false)
 
   useEffect(() => {
     // Register service worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker
         .register('/sw.js')
-        .then(() => console.log('Service Worker registered'))
-        .catch((error) => console.error('Service Worker registration failed:', error))
+        .catch(() => {
+          // Service Worker registration failed
+        })
     }
 
     // Handle online/offline events
@@ -20,16 +20,14 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
     window.addEventListener('offline', () => setIsOnline(false))
 
     // Handle install prompt
-    let deferredPrompt: any
+    let _deferredPrompt: Record<string, unknown>
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault()
-      deferredPrompt = e
-      setShowInstallPrompt(true)
+      _deferredPrompt = e as unknown as Record<string, unknown>
     })
 
     window.addEventListener('appinstalled', () => {
-      console.log('PWA was installed')
-      setShowInstallPrompt(false)
+      // PWA was installed
     })
 
     return () => {

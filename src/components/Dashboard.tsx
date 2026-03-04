@@ -1,18 +1,20 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { BarChart3, Target, Zap, Layers } from 'lucide-react'
 import { TimelineView } from './TimelineView'
+import { InsuranceProfileModal } from './InsuranceProfileModal'
 import { FilterPanel } from './FilterPanel'
 import { SearchBar } from './SearchBar'
 import { mockIntelligenceData } from '@/data/mockData'
-import { IntelligenceItem } from '@/types'
 
 export function Dashboard() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedKrankenkasse, setSelectedKrankenkasse] = useState<string[]>([])
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
-  const [selectedImportance, setSelectedImportance] = useState<string[]>([])
-  const [sortBy, setSortBy] = useState<'date' | 'importance'>('date')
+  const [selectedImportance, setSelectedImportance] = useState<string[]>(['high', 'medium']) // Default: Show High & Medium priority
+  const [sortBy, setSortBy] = useState<'date' | 'importance'>('importance') // Default: Sort by Importance
+  const [selectedInsuranceProfile, setSelectedInsuranceProfile] = useState<string | null>(null)
 
   const filteredData = useMemo(() => {
     let filtered = mockIntelligenceData
@@ -85,25 +87,45 @@ export function Dashboard() {
 
       {/* Filters and Stats */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
-          <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
-            <div className="text-sm font-medium text-gray-600">Gesamt</div>
-            <div className="text-3xl font-bold text-ikk-blue">{mockIntelligenceData.length}</div>
-          </div>
-          <div className="bg-purple-50 rounded-lg p-4 border border-purple-100">
-            <div className="text-sm font-medium text-gray-600">Gefunden</div>
-            <div className="text-3xl font-bold text-purple-600">{filteredData.length}</div>
-          </div>
-          <div className="bg-green-50 rounded-lg p-4 border border-green-100">
-            <div className="text-sm font-medium text-gray-600">Hochprioritäten</div>
-            <div className="text-3xl font-bold text-green-600">
-              {filteredData.filter((d) => d.importance === 'high').length}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 border border-blue-200 hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <div className="text-sm font-medium text-gray-600 mb-2">Gesamt</div>
+                <div className="text-4xl font-bold text-ikk-blue">{mockIntelligenceData.length}</div>
+              </div>
+              <BarChart3 size={32} className="text-blue-400 opacity-60" />
             </div>
           </div>
-          <div className="bg-red-50 rounded-lg p-4 border border-red-100">
-            <div className="text-sm font-medium text-gray-600">Kategorien</div>
-            <div className="text-3xl font-bold text-red-600">
-              {new Set(filteredData.flatMap((d) => d.categories)).size}
+          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-6 border border-purple-200 hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <div className="text-sm font-medium text-gray-600 mb-2">Gefunden</div>
+                <div className="text-4xl font-bold text-purple-600">{filteredData.length}</div>
+              </div>
+              <Target size={32} className="text-purple-400 opacity-60" />
+            </div>
+          </div>
+          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-6 border border-yellow-200 hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <div className="text-sm font-medium text-gray-600 mb-2">Hochprioritäten</div>
+                <div className="text-4xl font-bold text-yellow-600">
+                  {filteredData.filter((d) => d.importance === 'high').length}
+                </div>
+              </div>
+              <Zap size={32} className="text-yellow-400 opacity-60" />
+            </div>
+          </div>
+          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-6 border border-red-200 hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <div className="text-sm font-medium text-gray-600 mb-2">Kategorien</div>
+                <div className="text-4xl font-bold text-red-600">
+                  {new Set(filteredData.flatMap((d) => d.categories)).size}
+                </div>
+              </div>
+              <Layers size={32} className="text-red-400 opacity-60" />
             </div>
           </div>
         </div>
@@ -124,7 +146,16 @@ export function Dashboard() {
       </div>
 
       {/* Timeline View */}
-      <TimelineView items={filteredData} />
+      <TimelineView 
+        items={filteredData}
+        onSelectKrankenkasse={setSelectedInsuranceProfile}
+      />
+
+      {/* Insurance Profile Modal */}
+      <InsuranceProfileModal
+        krankenkasse={selectedInsuranceProfile}
+        onClose={() => setSelectedInsuranceProfile(null)}
+      />
 
       {/* Empty State */}
       {filteredData.length === 0 && (

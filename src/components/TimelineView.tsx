@@ -1,22 +1,14 @@
 'use client'
 
-import { Calendar, ExternalLink, Tag } from 'lucide-react'
+import { Calendar, ExternalLink, Tag, Heart, TrendingUp, Megaphone, Newspaper } from 'lucide-react'
 import { IntelligenceItem } from '@/types'
 
 interface TimelineViewProps {
   items: IntelligenceItem[]
+  onSelectKrankenkasse?: (krankenkasse: string) => void
 }
 
-export function TimelineView({ items }: TimelineViewProps) {
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('de-DE', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    })
-  }
-
+export function TimelineView({ items, onSelectKrankenkasse }: TimelineViewProps) {
   const getImportanceColor = (importance: string) => {
     switch (importance) {
       case 'high':
@@ -40,6 +32,51 @@ export function TimelineView({ items }: TimelineViewProps) {
         return '📌 Niedrig'
       default:
         return importance
+    }
+  }
+
+  const getKategorieColor = (kategorie?: string) => {
+    switch (kategorie) {
+      case 'new_benefit':
+        return 'bg-emerald-100 text-emerald-800 border-emerald-300'
+      case 'rate_change':
+        return 'bg-red-100 text-red-800 border-red-300'
+      case 'campaign':
+        return 'bg-orange-100 text-orange-800 border-orange-300'
+      case 'press':
+        return 'bg-blue-100 text-blue-800 border-blue-300'
+      default:
+        return 'bg-gray-100 text-gray-700 border-gray-300'
+    }
+  }
+
+  const getKategorieIcon = (kategorie?: string) => {
+    switch (kategorie) {
+      case 'new_benefit':
+        return <Heart size={14} className="inline mr-1" />
+      case 'rate_change':
+        return <TrendingUp size={14} className="inline mr-1" />
+      case 'campaign':
+        return <Megaphone size={14} className="inline mr-1" />
+      case 'press':
+        return <Newspaper size={14} className="inline mr-1" />
+      default:
+        return null
+    }
+  }
+
+  const getKategorieLabel = (kategorie?: string) => {
+    switch (kategorie) {
+      case 'new_benefit':
+        return 'Neue Leistung'
+      case 'rate_change':
+        return 'Tarifänderung'
+      case 'campaign':
+        return 'Kampagne'
+      case 'press':
+        return 'Pressemitteilung'
+      default:
+        return kategorie
     }
   }
 
@@ -77,7 +114,7 @@ export function TimelineView({ items }: TimelineViewProps) {
           </div>
 
           {/* Timeline Items */}
-          <div className="space-y-4 ml-4 sm:ml-8">
+          <div className="space-y-8 ml-4 sm:ml-8">
             {groupedByDate[date].map((item, index) => (
               <div
                 key={item.id}
@@ -96,16 +133,19 @@ export function TimelineView({ items }: TimelineViewProps) {
                   </div>
 
                   {/* Content Card */}
-                  <div className="flex-1 bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6 hover:shadow-md transition-smooth">
+                  <div className="flex-1 bg-white rounded-lg shadow-sm border border-gray-200 p-5 sm:p-8 hover:shadow-md transition-smooth">
                     {/* Header */}
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900 break-words">
                           {item.title}
                         </h3>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <button
+                          onClick={() => onSelectKrankenkasse?.(item.krankenkasse)}
+                          className="text-sm text-ikk-blue hover:text-blue-900 hover:underline font-medium mt-1 transition-smooth cursor-pointer"
+                        >
                           {item.krankenkasse}
-                        </p>
+                        </button>
                       </div>
                       <span className={`flex-shrink-0 px-3 py-1 rounded-full text-sm font-medium border whitespace-nowrap ${getImportanceColor(item.importance)}`}>
                         {getImportanceLabel(item.importance)}
@@ -116,6 +156,16 @@ export function TimelineView({ items }: TimelineViewProps) {
                     <p className="text-gray-700 mb-4 leading-relaxed">
                       {item.description}
                     </p>
+
+                    {/* Kategorie Badge */}
+                    {item.kategorie && (
+                      <div className="mb-4">
+                        <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border ${getKategorieColor(item.kategorie)}`}>
+                          {getKategorieIcon(item.kategorie)}
+                          {getKategorieLabel(item.kategorie)}
+                        </span>
+                      </div>
+                    )}
 
                     {/* Categories */}
                     {item.categories.length > 0 && (

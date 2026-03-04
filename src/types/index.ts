@@ -8,6 +8,7 @@ export interface IntelligenceItem {
   importance: 'high' | 'medium' | 'low'
   tags: string[]
   sourceUrl: string
+  kategorie?: 'new_benefit' | 'rate_change' | 'campaign' | 'press'
   author?: string
   source?: string
 }
