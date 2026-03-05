@@ -58,9 +58,19 @@ export function InsuranceProfileModal({ krankenkasse, onClose }: InsuranceProfil
             {moves.length > 0 ? (
               <div className="space-y-3">
                 {moves.map((move, idx) => (
-                  <div key={idx} className="bg-slate-800 rounded p-4 border border-slate-700">
+                  <div key={idx} className="bg-slate-800 rounded p-4 border border-slate-700 hover:border-blue-500 transition cursor-pointer">
                     <p className="text-white font-medium">{move.title}</p>
                     <p className="text-gray-400 text-sm mt-1">{move.date}</p>
+                    {move.sourceUrl && (
+                      <a
+                        href={move.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-400 hover:text-blue-300 text-sm mt-2 inline-block"
+                      >
+                        Link →
+                      </a>
+                    )}
                   </div>
                 ))}
               </div>
